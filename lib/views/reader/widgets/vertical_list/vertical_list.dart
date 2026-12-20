@@ -97,14 +97,21 @@ class _VerticalListState extends State<VerticalList> with ComicListMixin {
               scrollOffsetController: context.reader.scrollOffsetController,
               itemBuilder: (context, index) {
                 if (index == pageCount) {
-                  return const Padding(
-                    padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
-                    child: Text(
-                      '本章完',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20.0,
-                        fontWeight: FontWeight.bold,
+                  final isLastChapter = context.selector(
+                    (p) => p.isLastChapter,
+                  );
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: isLastChapter ? null : context.reader.goNext,
+                    child: const Padding(
+                      padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
+                      child: Text(
+                        '本章完',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20.0,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   );
