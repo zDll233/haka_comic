@@ -141,7 +141,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                     spacing: 5,
                     children: [
                       const Text(
-                        '设置条漫模式下，屏幕中心有多少比例的区域可以呼出菜单，剩余区域用于翻页。当“点击翻页”启用时生效。',
+                        '设置条漫模式下，屏幕顶部有多少比例的区域可以呼出菜单，剩余区域平均用于向上和向下翻页。当“点击翻页”启用时生效。',
                       ),
                       Slider(
                         padding: const .symmetric(horizontal: 0.0),

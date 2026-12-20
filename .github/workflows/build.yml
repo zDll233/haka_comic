@@ -132,10 +132,8 @@ jobs:
           apk_dir=build/app/outputs/flutter-apk
           mkdir -p artifacts
           # Let Flutter regenerate the plugin registrant in release mode.
-          flutter build apk --release --split-per-abi
-          for abi in armeabi-v7a arm64-v8a x86_64; do
-            mv "$apk_dir/app-$abi-release.apk" "artifacts/app-$abi-release-v$APP_VERSION.apk"
-          done
+          flutter build apk --release --target-platform android-arm64 --split-per-abi
+          mv "$apk_dir/app-arm64-v8a-release.apk" "artifacts/app-arm64-v8a-release-v$APP_VERSION.apk"
 
       - name: Publish Release
         uses: softprops/action-gh-release@v3

@@ -131,17 +131,17 @@ class _GestureWrapperState extends State<GestureWrapper>
     }
 
     double centerFraction = appConf.verticalCenterFraction;
-    double topFraction = (1 - centerFraction) / 2;
 
     final slipFactor = appConf.slipFactor;
 
-    final topHeight = height * topFraction;
-    final centerHeight = height * centerFraction;
+    final topHeight = height * centerFraction;
+    final remainingHeight = height - topHeight;
+    final prevEnd = topHeight + remainingHeight / 2;
 
     if (dy < topHeight) {
-      widget.jumpOffset(height * slipFactor * -1);
-    } else if (dy < (topHeight + centerHeight)) {
       widget.openOrCloseToolbar();
+    } else if (dy < prevEnd) {
+      widget.jumpOffset(height * slipFactor * -1);
     } else {
       widget.jumpOffset(height * slipFactor);
     }
