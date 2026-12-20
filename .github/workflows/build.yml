@@ -1,20 +1,16 @@
-name: Android Release Build
+name: Android Build & Release
 
 on:
   push:
     branches: [main]
     paths-ignore:
-      - "**.md"
       - alt_store.json
-      - LICENSE
+      - README.md
+      - screenshots/**
   workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: android-release-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   FLUTTER_CHANNEL: stable
@@ -30,10 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Read app version and commit
-        id: meta
+      - name: Get app version
+        id: get_version
         run: |
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
           echo "app-version=$version" >> "$GITHUB_OUTPUT"
 
@@ -70,7 +65,8 @@ jobs:
             ${{ runner.os }}-cargo-android-${{ hashFiles('rust/Cargo.lock') }}-
             ${{ runner.os }}-cargo-android-
 
-      - name: Prepare signing files (optional)
+      # Secrets 齐全时使用固定签名；未配置时跳过，Gradle 会自动回退到 debug 签名
+      - name: Prepare signing files
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -79,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$ANDROID_KEYSTORE" ]; then
-            echo "Android signing secrets not configured; falling back to debug signing."
+            echo "Android signing secrets not configured; skipping release keystore (falling back to debug signing)."
             exit 0
           fi
           umask 077
@@ -130,24 +126,23 @@ jobs:
 
       - name: Build APKs
         env:
-          APP_VERSION: ${{ steps.meta.outputs.app-version }}
+          APP_VERSION: ${{ steps.get_version.outputs.app-version }}
         run: |
+          set -euo pipefail
           apk_dir=build/app/outputs/flutter-apk
           mkdir -p artifacts
           # Let Flutter regenerate the plugin registrant in release mode.
-          flutter build apk --release
-          mv "$apk_dir/app-release.apk" "artifacts/app-universal-release-v$APP_VERSION.apk"
           flutter build apk --release --split-per-abi
           for abi in armeabi-v7a arm64-v8a x86_64; do
             mv "$apk_dir/app-$abi-release.apk" "artifacts/app-$abi-release-v$APP_VERSION.apk"
           done
 
-      - name: Publish GitHub Release
+      - name: Publish Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ steps.meta.outputs.app-version }}+${{ github.run_number }}
-          name: v${{ steps.meta.outputs.app-version }}+${{ github.run_number }}
-          target_commitish: ${{ steps.meta.outputs.commit }}
+          tag_name: v${{ steps.get_version.outputs.app-version }}+${{ github.run_number }}
+          name: v${{ steps.get_version.outputs.app-version }}+${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
           draft: false
           generate_release_notes: true
           files: artifacts/*.apk
