@@ -126,7 +126,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                     enableGesture.value = value;
                   },
                   title: const Text('点击翻页'),
-                  subtitle: const Text('启用时，点击屏幕特定区域可以翻页。'),
+                  subtitle: const Text('启用时，点击屏幕特定区域可以翻页；关闭后，仅点击屏幕上 1/3 区域可呼出菜单。'),
                 );
               },
             ),

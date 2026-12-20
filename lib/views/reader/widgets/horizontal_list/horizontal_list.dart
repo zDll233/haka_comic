@@ -43,7 +43,9 @@ class _HorizontalListState extends State<HorizontalList> with ComicListMixin {
     final appConf = AppConf();
 
     if (!appConf.enableGesture) {
-      context.reader.openOrCloseToolbar();
+      if (_tapDetails.localPosition.dy < context.height / 3) {
+        context.reader.openOrCloseToolbar();
+      }
       return;
     }
 

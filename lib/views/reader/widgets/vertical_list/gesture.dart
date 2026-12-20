@@ -120,13 +120,15 @@ class _GestureWrapperState extends State<GestureWrapper>
 
   void _handleTap() {
     final appConf = AppConf();
+    final height = context.height;
+    final dy = _tapDownDetails.localPosition.dy;
 
     if (!appConf.enableGesture) {
-      widget.openOrCloseToolbar();
+      if (dy < height / 3) {
+        widget.openOrCloseToolbar();
+      }
       return;
     }
-
-    final height = context.height;
 
     double centerFraction = appConf.verticalCenterFraction;
     double topFraction = (1 - centerFraction) / 2;
@@ -136,7 +138,6 @@ class _GestureWrapperState extends State<GestureWrapper>
     final topHeight = height * topFraction;
     final centerHeight = height * centerFraction;
 
-    final dy = _tapDownDetails.localPosition.dy;
     if (dy < topHeight) {
       widget.jumpOffset(height * slipFactor * -1);
     } else if (dy < (topHeight + centerHeight)) {
