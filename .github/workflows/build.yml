@@ -105,6 +105,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
+          set -euo pipefail
+          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "Android signing secrets not configured; skipping release keystore (falling back to debug signing)."
+            exit 0
+          fi
           umask 077
           {
             printf 'storePassword=%s\n' "$STORE_PASSWORD"
