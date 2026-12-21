@@ -232,7 +232,7 @@ class _AppState extends State<App> with RequestMixin {
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {
             TargetPlatform.windows: GoTransitions.fade,
-            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.android: GoTransitions.cupertino,
             TargetPlatform.iOS: GoTransitions.cupertino,
             TargetPlatform.macOS: GoTransitions.fade,
             TargetPlatform.linux: GoTransitions.fade,
