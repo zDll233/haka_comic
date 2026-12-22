@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -45,13 +44,23 @@ class ComicHeaderInfo extends StatelessWidget {
               ),
               if (data.author?.isNotEmpty == true)
                 _InfoRow(
-                  onTap: () => context.push('/comics?a=${data.author}'),
+                  onTap: () => context.push(
+                    Uri(
+                      path: '/search_comics',
+                      queryParameters: {'keyword': data.author!},
+                    ).toString(),
+                  ),
                   data: data.author,
                   icon: Icons.person,
                 ),
               if (data.chineseTeam.isNotEmpty == true)
                 _InfoRow(
-                  onTap: () => context.push('/comics?ct=${data.chineseTeam}'),
+                  onTap: () => context.push(
+                    Uri(
+                      path: '/search_comics',
+                      queryParameters: {'keyword': data.chineseTeam},
+                    ).toString(),
+                  ),
                   data: data.chineseTeam,
                   icon: Icons.translate,
                 ),
@@ -92,78 +101,57 @@ class ComicHeaderInfo extends StatelessWidget {
   }
 }
 
-class _InfoRow extends StatefulWidget {
+class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.data, this.onTap, required this.icon});
 
   final String? data;
   final VoidCallback? onTap;
   final IconData icon;
 
-  @override
-  State<_InfoRow> createState() => _InfoRowState();
-}
-
-class _InfoRowState extends State<_InfoRow> {
-  late final TapGestureRecognizer _tapRecognizer;
-
-  @override
-  void initState() {
-    super.initState();
-    _tapRecognizer = TapGestureRecognizer()..onTap = widget.onTap;
-  }
-
-  @override
-  void didUpdateWidget(covariant _InfoRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _tapRecognizer.onTap = widget.onTap;
-  }
-
-  @override
-  void dispose() {
-    _tapRecognizer.dispose();
-    super.dispose();
-  }
-
   Future<void> _copyData() async {
-    await Clipboard.setData(ClipboardData(text: widget.data ?? ''));
+    await Clipboard.setData(ClipboardData(text: data ?? ''));
     Toast.show(message: '已复制');
   }
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        children: [
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 5),
-              child: Icon(
-                widget.icon,
-                size: 15,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 5),
+          child: Icon(
+            icon,
+            size: 15,
+            color: context.colorScheme.primary,
+          ),
+        ),
+        Flexible(
+          child: GestureDetector(
+            onTap: onTap,
+            onLongPress: _copyData,
+            child: Text(
+              data ?? '',
+              style: TextStyle(
                 color: context.colorScheme.primary,
+                fontSize: 13,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          TextSpan(text: widget.data ?? '', recognizer: _tapRecognizer),
-          const WidgetSpan(child: SizedBox(width: 6)),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _copyData,
-              child: Icon(
-                Icons.copy_rounded,
-                size: 14,
-                color: context.colorScheme.primary,
-              ),
-            ),
+        ),
+        const SizedBox(width: 6),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _copyData,
+          child: Icon(
+            Icons.copy_rounded,
+            size: 14,
+            color: context.colorScheme.primary,
           ),
-        ],
-      ),
-      style: TextStyle(color: context.colorScheme.primary, fontSize: 13),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 }
