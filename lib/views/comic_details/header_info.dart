@@ -118,26 +118,34 @@ class _InfoRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(right: 5),
-          child: Icon(
-            icon,
-            size: 15,
-            color: context.colorScheme.primary,
-          ),
-        ),
         Flexible(
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onTap,
             onLongPress: _copyData,
-            child: Text(
-              data ?? '',
-              style: TextStyle(
-                color: context.colorScheme.primary,
-                fontSize: 13,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 5),
+                  child: Icon(
+                    icon,
+                    size: 15,
+                    color: context.colorScheme.primary,
+                  ),
+                ),
+                Flexible(
+                  child: Text(
+                    data ?? '',
+                    style: TextStyle(
+                      color: context.colorScheme.primary,
+                      fontSize: 13,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

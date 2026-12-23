@@ -82,6 +82,12 @@ class _SearchComicsState extends State<SearchComics>
     _categories = Set.of(widget.categories);
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _onPageChange(int page) async {
     setState(() {
       _page = page;
@@ -122,6 +128,7 @@ class _SearchComicsState extends State<SearchComics>
           onSubmitted: (value) {
             if (value.isNotEmpty) {
               context.read<SearchProvider>().add(value);
+              _handler.mutate(SearchResponse.empty);
               _onPageChange(1);
             }
           },
