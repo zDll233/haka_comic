@@ -25,6 +25,14 @@ class Reader extends StatefulWidget {
 }
 
 class _ReaderState extends State<Reader> {
+  static final Set<LogicalKeyboardKey> _verticalContinuousUpKeys = {
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowLeft,
+  };
+  static final Set<LogicalKeyboardKey> _verticalContinuousDownKeys = {
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowRight,
+  };
   // double _scrollAccumulator = 0.0;
   // static const double _hideToolbarScrollThreshold = 30.0;
   @override
@@ -103,16 +111,10 @@ class _ReaderState extends State<Reader> {
             child: switch (state) {
               Success() => ReaderKeyboardListener(
                 continuousUpKeys: readMode.isVertical
-                    ? const {
-                        LogicalKeyboardKey.arrowUp,
-                        LogicalKeyboardKey.arrowLeft,
-                      }
+                    ? _verticalContinuousUpKeys
                     : const {},
                 continuousDownKeys: readMode.isVertical
-                    ? const {
-                        LogicalKeyboardKey.arrowDown,
-                        LogicalKeyboardKey.arrowRight,
-                      }
+                    ? _verticalContinuousDownKeys
                     : const {},
                 onContinuousScroll: readMode.isVertical
                     ? context.reader.scrollVerticalBy

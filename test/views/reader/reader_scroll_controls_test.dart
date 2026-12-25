@@ -74,8 +74,8 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ReaderKeyboardListener(
-                continuousUpKeys: const {LogicalKeyboardKey.arrowUp},
-                continuousDownKeys: const {LogicalKeyboardKey.arrowDown},
+                continuousUpKeys: {LogicalKeyboardKey.arrowUp},
+                continuousDownKeys: {LogicalKeyboardKey.arrowDown},
                 onContinuousScroll: deltas.add,
                 continuousScrollSpeedProvider: () => 500.0,
                 handlers: {
@@ -123,7 +123,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: ReaderKeyboardListener(
-              continuousDownKeys: const {LogicalKeyboardKey.arrowDown},
+              continuousDownKeys: {LogicalKeyboardKey.arrowDown},
               onContinuousScroll: deltas.add,
               continuousScrollSpeedProvider: () => 600.0,
               child: const SizedBox.expand(),
