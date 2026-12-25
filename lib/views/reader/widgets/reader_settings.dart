@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:haka_comic/config/app_config.dart';
+import 'package:haka_comic/utils/common.dart';
 import 'package:haka_comic/views/reader/providers/list_state_provider.dart';
 import 'package:haka_comic/views/reader/providers/reader_provider.dart';
 
@@ -12,6 +13,8 @@ class ReaderSettings extends StatefulWidget {
 
 class _ReaderSettingsState extends State<ReaderSettings> {
   final slipFactor = ValueNotifier(AppConf().slipFactor);
+  final arrowScrollSpeed = ValueNotifier(AppConf().arrowScrollSpeed);
+  final wheelScrollSpeed = ValueNotifier(AppConf().wheelScrollSpeed);
   final enableGesture = ValueNotifier(AppConf().enableGesture);
   final enablePageAnimation = ValueNotifier(AppConf().enablePageAnimation);
   final enableVolume = ValueNotifier(AppConf().enableVolume);
@@ -26,6 +29,8 @@ class _ReaderSettingsState extends State<ReaderSettings> {
   @override
   void dispose() {
     slipFactor.dispose();
+    arrowScrollSpeed.dispose();
+    wheelScrollSpeed.dispose();
     enableGesture.dispose();
     enablePageAnimation.dispose();
     enableVolume.dispose();
@@ -93,6 +98,66 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                 );
               },
             ),
+            if (isDesktop) ...[
+              ValueListenableBuilder(
+                valueListenable: arrowScrollSpeed,
+                builder: (context, value, child) {
+                  final clamped = value.clamp(100.0, 2000.0);
+                  return ListTile(
+                    title: const Text('方向键滚动速度'),
+                    trailing: Text('${clamped.round()} px/s'),
+                    subtitle: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 5,
+                      children: [
+                        const Text('调整条漫模式下按住方向键时的持续滚动速度。'),
+                        Slider(
+                          padding: const .symmetric(horizontal: 0.0),
+                          value: clamped,
+                          min: 100,
+                          max: 2000,
+                          divisions: 38,
+                          onChanged: (v) {
+                            final rounded = (v / 50).round() * 50.0;
+                            arrowScrollSpeed.value = rounded;
+                            AppConf().arrowScrollSpeed = rounded;
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              ValueListenableBuilder(
+                valueListenable: wheelScrollSpeed,
+                builder: (context, value, child) {
+                  final clamped = value.clamp(0.2, 5.0);
+                  return ListTile(
+                    title: const Text('滚轮滚动速度'),
+                    trailing: Text('${clamped.toStringAsFixed(1)}x'),
+                    subtitle: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 5,
+                      children: [
+                        const Text('调整条漫模式下鼠标滚轮的滚动速度倍率。'),
+                        Slider(
+                          padding: const .symmetric(horizontal: 0.0),
+                          value: clamped,
+                          min: 0.2,
+                          max: 5.0,
+                          divisions: 48,
+                          onChanged: (v) {
+                            final rounded = (v * 10).round() / 10;
+                            wheelScrollSpeed.value = rounded;
+                            AppConf().wheelScrollSpeed = rounded;
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
             ListTile(
               title: const Text('漫画宽度'),
               trailing: Text('$widthRatio * 屏宽'),
@@ -126,7 +191,9 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                     enableGesture.value = value;
                   },
                   title: const Text('点击翻页'),
-                  subtitle: const Text('启用时，点击屏幕特定区域可以翻页；关闭后，仅点击屏幕上 1/3 区域可呼出菜单。'),
+                  subtitle: const Text(
+                    '启用时，点击屏幕特定区域可以翻页；关闭后，仅点击屏幕上 1/3 区域可呼出菜单。',
+                  ),
                 );
               },
             ),

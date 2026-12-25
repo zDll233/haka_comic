@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:haka_comic/config/app_config.dart';
 import 'package:haka_comic/database/images_helper.dart';
 import 'package:haka_comic/views/reader/providers/list_state_provider.dart';
 import 'package:haka_comic/views/reader/utils/utils.dart';
@@ -83,66 +86,115 @@ class _VerticalListState extends State<VerticalList> with ComicListMixin {
           // 预加载使用同一个 cacheWidth，保证 ImageCache 命中
           context.reader.updatePreloadCacheWidth(cacheWidth);
 
-          return FractionallySizedBox(
-            widthFactor: widthFactor,
-            child: ScrollablePositionedList.builder(
-              initialScrollIndex: pageNo,
-              padding: EdgeInsets.zero,
-              physics: physics,
-              itemCount: pageCount + 1,
-              addAutomaticKeepAlives: false,
-              minCacheExtent: screenHeight * 2,
-              itemScrollController: context.reader.itemScrollController,
-              itemPositionsListener: itemPositionsListener,
-              scrollOffsetController: context.reader.scrollOffsetController,
-              itemBuilder: (context, index) {
-                if (index == pageCount) {
-                  final isLastChapter = context.selector(
-                    (p) => p.isLastChapter,
-                  );
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: isLastChapter ? null : context.reader.goNext,
-                    child: const Padding(
-                      padding: EdgeInsetsGeometry.symmetric(vertical: 16.0),
-                      child: Text(
-                        '本章完',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20.0,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-                final item = images[index];
-                final imageSize = _imageSizeCache[item.uid];
-                return ReaderImage(
-                  key: ValueKey(item.uid),
-                  url: item.url,
-                  cacheKey: item.cacheKey,
-                  cacheWidth: cacheWidth,
-                  onImageSizeChanged: (width, height) {
-                    if (_imageSizeCache[item.uid] == null) {
-                      final size = ImageSize(
-                        width: width,
-                        height: height,
-                        imageId: item.uid,
-                        cid: cid,
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  widthFactor: widthFactor,
+                  child: ScrollablePositionedList.builder(
+                    initialScrollIndex: pageNo,
+                    padding: EdgeInsets.zero,
+                    physics: physics,
+                    itemCount: pageCount + 1,
+                    addAutomaticKeepAlives: false,
+                    minCacheExtent: screenHeight * 2,
+                    itemScrollController: context.reader.itemScrollController,
+                    itemPositionsListener: itemPositionsListener,
+                    scrollOffsetController:
+                        context.reader.scrollOffsetController,
+                    itemBuilder: (context, index) {
+                      if (index == pageCount) {
+                        final isLastChapter = context.selector(
+                          (p) => p.isLastChapter,
+                        );
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: isLastChapter ? null : context.reader.goNext,
+                          child: const Padding(
+                            padding: EdgeInsetsGeometry.symmetric(
+                              vertical: 16.0,
+                            ),
+                            child: Text(
+                              '本章完',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 20.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      final item = images[index];
+                      final imageSize = _imageSizeCache[item.uid];
+                      return ReaderImage(
+                        key: ValueKey(item.uid),
+                        url: item.url,
+                        cacheKey: item.cacheKey,
+                        cacheWidth: cacheWidth,
+                        onImageSizeChanged: (width, height) {
+                          if (_imageSizeCache[item.uid] == null) {
+                            final size = ImageSize(
+                              width: width,
+                              height: height,
+                              imageId: item.uid,
+                              cid: cid,
+                            );
+                            insertImageSize(size);
+                            _imageSizeCache[item.uid] = size;
+                          }
+                        },
+                        imageSize: imageSize,
                       );
-                      insertImageSize(size);
-                      _imageSizeCache[item.uid] = size;
-                    }
-                  },
-                  imageSize: imageSize,
-                );
-              },
-            ),
+                    },
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerSignal: _onPointerSignal,
+                ),
+              ),
+            ],
           );
         },
       ),
     );
+  }
+
+  /// 接管鼠标滚轮信号并按配置的倍率缩放滚动增量
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    if (HardwareKeyboard.instance.isControlPressed ||
+        context.stateReader.isCtrlPressed) {
+      return;
+    }
+    if (!context.reader.itemScrollController.isAttached) return;
+
+    final position = context.reader.scrollOffsetController.position;
+    if (!position.hasPixels) return;
+    if (!context.stateReader.physics.shouldAcceptUserOffset(position)) return;
+
+    final delta = event.scrollDelta.dy * AppConf().wheelScrollSpeed;
+    if (delta == 0.0) return;
+
+    final targetPixels = (position.pixels + delta)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (targetPixels == position.pixels) return;
+
+    GestureBinding.instance.pointerSignalResolver.register(event, (resolved) {
+      if (!mounted || !context.reader.itemScrollController.isAttached) return;
+      final currentPosition = context.reader.scrollOffsetController.position;
+      if (!currentPosition.hasPixels) return;
+      if (!context.stateReader.physics.shouldAcceptUserOffset(
+        currentPosition,
+      )) {
+        return;
+      }
+      currentPosition.pointerScroll(delta);
+    });
   }
 
   /// 处理列表项位置变化

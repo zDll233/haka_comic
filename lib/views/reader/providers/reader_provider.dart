@@ -330,6 +330,19 @@ class ReaderProvider extends RequestProvider {
     }
   }
 
+  /// VerticalList 按固定增量连续滚动（用于桌面端方向键按住恒速滚动）
+  void scrollVerticalBy(double delta) {
+    if (delta == 0.0 || !itemScrollController.isAttached) return;
+    final position = scrollOffsetController.position;
+    if (!position.hasPixels) return;
+    final target = (position.pixels + delta)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (target != position.pixels) {
+      position.jumpTo(target);
+    }
+  }
+
   /// HorizontalList 翻页
   void pageTurnForHorizontal([bool isTurnNext = true]) {
     void previousPage() {

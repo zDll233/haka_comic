@@ -102,6 +102,22 @@ class _ReaderState extends State<Reader> {
           Positioned.fill(
             child: switch (state) {
               Success() => ReaderKeyboardListener(
+                continuousUpKeys: readMode.isVertical
+                    ? const {
+                        LogicalKeyboardKey.arrowUp,
+                        LogicalKeyboardKey.arrowLeft,
+                      }
+                    : const {},
+                continuousDownKeys: readMode.isVertical
+                    ? const {
+                        LogicalKeyboardKey.arrowDown,
+                        LogicalKeyboardKey.arrowRight,
+                      }
+                    : const {},
+                onContinuousScroll: readMode.isVertical
+                    ? context.reader.scrollVerticalBy
+                    : null,
+                continuousScrollSpeedProvider: () => AppConf().arrowScrollSpeed,
                 handlers: {
                   LogicalKeyboardKey.arrowLeft: prev,
                   LogicalKeyboardKey.arrowRight: next,

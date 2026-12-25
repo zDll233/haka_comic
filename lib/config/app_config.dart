@@ -98,6 +98,12 @@ class AppConf {
   /// 平滑滚动速度（每帧像素数）
   double _scrollSpeed = 2.0;
 
+  /// 桌面端方向键持续滚动速度（像素/秒）
+  double _arrowScrollSpeed = 600.0;
+
+  /// 桌面端鼠标滚轮滚动速度倍率
+  double _wheelScrollSpeed = 1.0;
+
   /// 是否需要身份认证
   bool _needAuth = false;
 
@@ -185,6 +191,10 @@ class AppConf {
     instance._windowHeight = prefsWithCache.getDouble('windowHeight');
     instance._interval = prefsWithCache.getInt('interval') ?? 5;
     instance._scrollSpeed = prefsWithCache.getDouble('scrollSpeed') ?? 2.0;
+    instance._arrowScrollSpeed =
+        prefsWithCache.getDouble('arrowScrollSpeed') ?? 600.0;
+    instance._wheelScrollSpeed =
+        prefsWithCache.getDouble('wheelScrollSpeed') ?? 1.0;
     instance._themeMode = prefsWithCache.getString('theme_mode') ?? 'System';
     instance._primaryColor =
         prefsWithCache.getString('primary_color') ?? 'System';
@@ -391,6 +401,16 @@ class AppConf {
     SharedPreferencesUtil.prefsWithCache.setDouble('scrollSpeed', value);
   }
 
+  set arrowScrollSpeed(double value) {
+    _arrowScrollSpeed = value;
+    SharedPreferencesUtil.prefsWithCache.setDouble('arrowScrollSpeed', value);
+  }
+
+  set wheelScrollSpeed(double value) {
+    _wheelScrollSpeed = value;
+    SharedPreferencesUtil.prefsWithCache.setDouble('wheelScrollSpeed', value);
+  }
+
   set themeMode(String value) {
     _themeMode = value;
     SharedPreferencesUtil.prefsWithCache.setString('theme_mode', value);
@@ -555,6 +575,8 @@ class AppConf {
 
   int get interval => _interval;
   double get scrollSpeed => _scrollSpeed;
+  double get arrowScrollSpeed => _arrowScrollSpeed;
+  double get wheelScrollSpeed => _wheelScrollSpeed;
   String get themeMode => _themeMode;
   String get primaryColor => _primaryColor;
   List<String> get searchHistory => _searchHistory;
