@@ -102,7 +102,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
               ValueListenableBuilder(
                 valueListenable: arrowScrollSpeed,
                 builder: (context, value, child) {
-                  final clamped = value.clamp(100.0, 2000.0);
+                  final clamped = value.clamp(100.0, 3000.0);
                   return ListTile(
                     title: const Text('方向键滚动速度'),
                     trailing: Text('${clamped.round()} px/s'),
@@ -115,8 +115,8 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                           padding: const .symmetric(horizontal: 0.0),
                           value: clamped,
                           min: 100,
-                          max: 2000,
-                          divisions: 38,
+                          max: 3000,
+                          divisions: 58,
                           onChanged: (v) {
                             final rounded = (v / 50).round() * 50.0;
                             arrowScrollSpeed.value = rounded;
